@@ -11,8 +11,8 @@
   "cover": "pages/page_01.png",
   "languages": ["zh", "th"],
   "reader": {
-    "zh": "zh/book_external.html",
-    "th": "th/book_external.html"
+    "zh": "zh/book-3d.html",
+    "th": "th/book-3d.html"
   },
   "tags": ["圣诞", "分享", "数数", "早教"]
 }
