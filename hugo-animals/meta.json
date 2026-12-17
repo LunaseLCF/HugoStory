@@ -1,0 +1,18 @@
+{
+  "book_id": "hugo-animals",
+  "hero": "Hugo",
+  "theme": "动物朋友",
+  "title": {
+    "zh": "Hugo和动物朋友们",
+    "th": "ฮิวโก้กับเพื่อนสัตว์"
+  },
+  "created_at": "2026-12-17",
+  "languages": ["zh", "th"],
+  "reader": {
+    "zh": "zh/book-3d.html",
+    "th": "th/book-3d.html"
+  },
+  "cover": "pages/page_01.png",
+  "page_count": 12,
+  "tags": ["动物", "朋友", "分享", "数数", "早教"]
+}

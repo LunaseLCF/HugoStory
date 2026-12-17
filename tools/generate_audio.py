@@ -49,6 +49,8 @@ async def main():
     ap.add_argument("--rate", default="-20%", help='语速，如 "-10%" "-20%" "-25%"')
     ap.add_argument("--book-dir", default=None,
                     help="绘本目录(含 story.json);默认当前目录。用于多本输出互不覆盖。")
+    ap.add_argument("--out-dir", default=None,
+                    help="音频输出目录;默认 <book-dir>/audio。双语书用 <book-dir>/zh/audio。")
     # 修复:--rate 的值以 "-" 开头(如 -20%)时,argparse 会误判为另一个选项。
     # 把 "--rate <负值>" 归一化为 "--rate=<负值>",避免直接调用时报错。
     for i, a in enumerate(sys.argv):
@@ -58,7 +60,7 @@ async def main():
 
     BASE = args.book_dir if args.book_dir else os.getcwd()
     STORY = os.path.join(BASE, "story.json")
-    OUT_DIR = os.path.join(BASE, "audio")
+    OUT_DIR = args.out_dir if args.out_dir else os.path.join(BASE, "audio")
     os.makedirs(OUT_DIR, exist_ok=True)
 
     voice = resolve_voice(args.voice)
@@ -72,8 +74,12 @@ async def main():
         n = m["page"]
         text = m["story_text"]
         path = os.path.join(OUT_DIR, f"page_{n:02d}.mp3")
+        if os.path.exists(path) and os.path.getsize(path) > 1000:
+            print(f"page_{n:02d}.mp3  SKIP (已存在)")
+            continue
         ok = await gen(text, path, voice, rate)
-        print(f"page_{n:02d}.mp3  {'OK' if ok else 'FAIL'}  {os.path.getsize(path)//1024} KB  | {text[:18]}...")
+        size = os.path.getsize(path) // 1024 if os.path.exists(path) else 0
+        print(f"page_{n:02d}.mp3  {'OK' if ok else 'FAIL'}  {size} KB  | {text[:18]}...")
 
 asyncio.run(main())
 print("ALL DONE")

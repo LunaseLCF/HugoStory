@@ -19,6 +19,8 @@ desktop.ini
 *.tmp
 __pycache__/
 *.pyc
+_raw/
+contact_sheet.jpg
 
 # 单文件离线大 Book（可选：取消注释以排除，仓库更小）
 # book.html

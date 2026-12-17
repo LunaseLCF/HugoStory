@@ -3,7 +3,7 @@
 import json, asyncio, edge_tts, os, sys
 
 BOOK = sys.argv[1] if len(sys.argv) > 1 else "."
-VOICES = ["th-TH-PremwadeeNeural", "th-TH-NiwatNeural"]  # 主音色 + 备选
+VOICES = ["th-TH-NiwatNeural"]  # 已验证稳定，统一单一男声，避免音色混杂
 GAP = 8          # 每页成功后间隔
 BACKOFF = 20     # 失败退避
 
