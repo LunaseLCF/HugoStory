@@ -1,0 +1,8 @@
+# Render Blueprint — HugoStory 绘本静态站
+services:
+  - type: web
+    name: hugo-story-books
+    runtime: static
+    branch: main
+    buildCommand: ""
+    staticPublishPath: ./
