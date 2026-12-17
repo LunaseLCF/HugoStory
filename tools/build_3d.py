@@ -36,7 +36,7 @@ LANG_UI = {
         "pages_label": "共 %d 页",
         "prev": "‹ 回翻", "read": "🔊 朗读本页", "bgm": "🎵 音乐",
         "bgm_off": "🎵 停", "auto": "⚡ 自动朗读", "auto_off": "⚡ 停自动",
-        "next": "翻页 ›", "back": "← 选语言",
+        "next": "翻页 ›", "back": "← 书架", "toc": "← 回目录",
         "hint_normal": "← → 点左半页上一页 · 点右半页下一页",
         "hint_reading": "朗读中 · 读毕自动翻页",
     },
@@ -51,7 +51,7 @@ LANG_UI = {
         "pages_label": "ทั้งหมด %d หน้า",
         "prev": "‹ ย้อน", "read": "🔊 อ่านหน้านี้", "bgm": "🎵 เพลง",
         "bgm_off": "🎵 หยุด", "auto": "⚡ อ่านอัตโนมัติ", "auto_off": "⚡ หยุดอัตโนมัติ",
-        "next": "หน้าถัดไป ›", "back": "← เลือกภาษา",
+        "next": "หน้าถัดไป ›", "back": "← ชั้นหนังสือ", "toc": "← กลับสารบัญ",
         "hint_normal": "← → แตะซ้ายคือหน้าก่อน · ขวาคือหน้าถัดไป",
         "hint_reading": "กำลังอ่าน · เปลี่ยนหน้าอัตโนมัติ",
     },
@@ -81,6 +81,13 @@ TPL = r'''<!DOCTYPE html>
     font-size:12px; color:rgba(255,255,255,.55); letter-spacing:1px; z-index:6; white-space:nowrap;
     padding:0 12px; text-align:center;
   }
+  .home-btn {
+    position:absolute; top:10px; left:12px; z-index:8;
+    background:rgba(255,255,255,.12); border:1.5px solid rgba(255,255,255,.3); color:#fff;
+    text-decoration:none; font-size:12px; padding:7px 12px; border-radius:999px;
+    backdrop-filter:blur(6px); transition:background .15s,border-color .15s;
+  }
+  .home-btn:hover { background:rgba(255,255,255,.25); border-color:var(--accent); }
   #stage { position:relative; z-index:2; perspective:2200px; flex:1; display:flex; align-items:center; justify-content:center; width:100%; }
   #book { position:relative; width:min(94vw, 760px); aspect-ratio:3/2; transform-style:preserve-3d; }
   .board { position:absolute; top:0; height:100%; width:50%; background:linear-gradient(150deg,var(--night1),var(--night2)); }
@@ -142,12 +149,14 @@ TPL = r'''<!DOCTYPE html>
     .page-card .cap{font-size:12px;padding:9px 10px;line-height:1.5}
     .page-card.is-cover h1{font-size:19px}
     .bar button,.bar a{font-size:12px;padding:8px 11px}
-    .hint-top{font-size:10px}
+    .hint-top{display:none}
+    .home-btn{font-size:11px;padding:6px 10px}
   }
 </style>
 </head>
 <body>
 <div class="snow" id="snow"></div>
+<a class="home-btn" href="../index.html">@@TOC@@</a>
 <div class="hint-top">@@TOP_HINT@@</div>
 <div class="ready-flag" id="ready">✔</div>
 
@@ -159,7 +168,7 @@ TPL = r'''<!DOCTYPE html>
 </div>
 
 <div class="bar">
-  <a href="../index.html">@@BACK@@</a>
+  <a href="../../index.html">@@BACK@@</a>
   <button id="prev">@@PREV@@</button>
   <button id="read">@@READ@@</button>
   <button id="bgm">@@BGM@@</button>
@@ -351,6 +360,7 @@ def build(book):
             "PREV": ui["prev"], "READ": ui["read"], "BGM": ui["bgm"], "BGM_OFF": ui["bgm_off"],
             "AUTO": ui["auto"], "AUTO_OFF": ui["auto_off"], "NEXT": ui["next"], "BACK": ui["back"],
             "HINT_NORMAL": ui["hint_normal"], "HINT_READING": ui["hint_reading"],
+            "TOC": ui["toc"],
             "CAP": json.dumps(caps, ensure_ascii=False),
             "IMG_PREFIX": "../pages/", "HERO": hero,
             "BGM_SRC": "../bgm/reading.mp3", "AUD_PREFIX": "audio/",
