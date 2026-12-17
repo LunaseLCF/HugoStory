@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hugo的圣诞奇遇</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;font-family:-apple-system,sans-serif;overflow:hidden;user-select:none}
+.book{width:min(90vw,480px);aspect-ratio:3/4;position:relative;perspective:1600px}
+.page{width:100%;height:100%;border-radius:12px;overflow:hidden;box-shadow:0 12px 48px rgba(0,0,0,.5);position:relative;transition:transform .4s,opacity .3s;transform-style:preserve-3d;transform-origin:center center;backface-visibility:hidden}
+.page.flip{transform:scale(.97);opacity:.7}
+.page.flip-next{animation:flipNext .45s ease-in-out}
+.page.flip-prev{animation:flipPrev .45s ease-in-out}
+@keyframes flipNext{0%{transform:perspective(1600px) rotateY(0deg)}100%{transform:perspective(1600px) rotateY(-26deg) scale(.93);opacity:.45}}
+@keyframes flipPrev{0%{transform:perspective(1600px) rotateY(0deg)}100%{transform:perspective(1600px) rotateY(26deg) scale(.93);opacity:.45}}
+.tap{position:absolute;top:0;bottom:0;width:32%;z-index:9;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tap-l{left:0}
+.tap-r{right:0}
+.tap-hint{position:absolute;top:50%;transform:translateY(-50%);font-size:28px;color:rgba(255,255,255,.3);opacity:0;transition:opacity .2s;pointer-events:none}
+.tap-l .tap-hint{left:14px}
+.tap-r .tap-hint{right:14px}
+.page:hover .tap-hint{opacity:1}
+.illust{position:absolute;inset:0;background-size:cover;background-position:center}
+.text-overlay{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent 30%,rgba(0,0,0,.35) 70%,rgba(0,0,0,.55));padding:56px 28px 20px}
+.text-overlay p{font-size:17px;line-height:1.9;color:#fff;font-weight:500;text-align:center;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.page-num{position:absolute;top:12px;right:16px;background:rgba(0,0,0,.4);border-radius:12px;padding:3px 10px;font-size:11px;color:rgba(255,255,255,.7)}
+.nav{display:flex;gap:16px;margin-top:20px;align-items:center}
+.nav button{background:none;border:none;color:#fff;font-size:24px;cursor:pointer;padding:8px 16px;opacity:.7;transition:opacity .2s}
+.nav button:hover{opacity:1}
+.nav button:disabled{opacity:.2;cursor:default}
+.dots{display:flex;gap:4px}
+.dot{width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.3);cursor:pointer;transition:background .2s}
+.dot.active{background:#7c5cfc}
+.hint{font-size:11px;color:rgba(255,255,255,.3);margin-top:8px}
+.cover{width:100%;height:100%;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;overflow:hidden;box-shadow:0 12px 48px rgba(0,0,0,.5)}
+.cover-bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(2px) brightness(.4)}
+.cover-content{position:relative;z-index:1;text-align:center;padding:40px}
+.cover-content h1{font-size:32px;font-weight:700;color:#fff;margin-bottom:16px;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+.cover-content p{font-size:14px;color:rgba(255,255,255,.7);margin-bottom:32px}
+.cover-content button{background:#7c5cfc;color:#fff;border:none;padding:12px 32px;border-radius:24px;font-size:16px;cursor:pointer}
+.bgm-btn{position:absolute;top:12px;right:16px;background:rgba(0,0,0,.4);border:none;color:rgba(255,255,255,.6);font-size:18px;cursor:pointer;padding:4px 10px;border-radius:8px;z-index:10}
+.bgm-btn.on{color:#7c5cfc}
+.back-btn{position:absolute;top:12px;left:16px;background:rgba(0,0,0,.4);border:none;color:rgba(255,255,255,.85);font-size:13px;cursor:pointer;padding:6px 13px;border-radius:8px;z-index:11;font-family:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+.back-btn:hover{background:rgba(124,92,252,.35);color:#fff}
+.narr-btn{position:absolute;top:12px;left:96px;background:rgba(0,0,0,.4);border:none;color:rgba(255,255,255,.85);font-size:13px;cursor:pointer;padding:6px 13px;border-radius:8px;z-index:10;font-family:inherit}
+.narr-btn.on{color:#7c5cfc;background:rgba(124,92,252,.25)}
+.rate-sel{position:absolute;top:12px;left:200px;background:rgba(0,0,0,.4);border:none;color:rgba(255,255,255,.85);font-size:12px;cursor:pointer;padding:6px 8px;border-radius:8px;z-index:10;font-family:inherit}
+.rate-sel option{color:#000}
+</style>
+</head>
+<body>
+<button class="bgm-btn" onclick="toggleBgm()" title="开关音乐">&#9834;</button>
+<a class="back-btn" href="../index.html" title="返回书架总览">&#8592; 总览</a>
+<button class="narr-btn" id="narrBtn" onclick="toggleNarr()" title="朗读（读毕自动翻页）">🔊 朗读</button>
+<select class="rate-sel" id="rateSel" onchange="applyRate()" title="语速">
+<option value="0.85">慢速</option>
+<option value="1" selected>标准</option>
+<option value="1.15">快速</option>
+</select>
+<audio id="narrAudio" preload="auto"></audio>
+<audio id="bgmAudio" loop preload="auto"></audio>
+<div class="book" id="book"></div>
+<div class="nav"><button onclick="go(-1)" id="prevBtn">&#8592;</button><div class="dots" id="dots"></div><button onclick="go(1)" id="nextBtn">&#8594;</button></div>
+<div class="hint" id="hintEl">&#8592; &#8594; 点左半页上一页 · 点右半页下一页</div>
+<script>
+const PAGES=[{"page_number": 1, "story_text": "平安夜,Hugo 站在一棵高大的圣诞树前。忽然,一颗金色的小星星落下来,眨着眼睛对他笑。", "image_dataUrl": "../pages/page_01.png", "audio_dataUrl": "audio/page_01.mp3"}, {"page_number": 2, "story_text": "Hugo 伸出小手轻轻接住它,说:\"1 颗小星星。\"他给它起了个名字,叫亮亮。", "image_dataUrl": "../pages/page_02.png", "audio_dataUrl": "audio/page_02.mp3"}, {"page_number": 3, "story_text": "亮亮带着 Hugo 轻轻飞起来,越过圣诞树。树上挂满了圆圆的红色小球。", "image_dataUrl": "../pages/page_03.png", "audio_dataUrl": "audio/page_03.mp3"}, {"page_number": 4, "story_text": "飞到雪地里,Hugo 看见 2 个白白胖胖的雪人,戴着红帽子,冲他挥小手。", "image_dataUrl": "../pages/page_04.png", "audio_dataUrl": "audio/page_04.mp3"}, {"page_number": 5, "story_text": "Hugo 从口袋里掏出糖果,一颗给雪人,一颗给自己,笑着说\"我们一起吃\"。", "image_dataUrl": "../pages/page_05.png", "audio_dataUrl": "audio/page_05.mp3"}, {"page_number": 6, "story_text": "雪堆旁藏着 3 个彩色礼物盒。Hugo 一个一个数:\"1、2、3!\"", "image_dataUrl": "../pages/page_06.png", "audio_dataUrl": "audio/page_06.mp3"}, {"page_number": 7, "story_text": "Hugo 把礼物送给雪人朋友,他们抱在一起,笑声飞得好高。", "image_dataUrl": "../pages/page_07.png", "audio_dataUrl": "audio/page_07.mp3"}, {"page_number": 8, "story_text": "他们一起给小圣诞树挂彩球,红色、绿色、金色、白色,一颗接一颗。", "image_dataUrl": "../pages/page_08.png", "audio_dataUrl": "audio/page_08.mp3"}, {"page_number": 9, "story_text": "玩累了,雪人波波打个大哈欠,趴在雪地上睡着了。Hugo 轻轻把它抱紧,盖好红围巾。", "image_dataUrl": "../pages/page_09.png", "audio_dataUrl": "audio/page_09.mp3"}, {"page_number": 10, "story_text": "金色的小星星亮亮开始飘向天空。\"我要回家发光了。\"Hugo 拉着它的小手,舍不得。", "image_dataUrl": "../pages/page_10.png", "audio_dataUrl": "audio/page_10.mp3"}, {"page_number": 11, "story_text": "亮亮笑着说:\"每年圣诞节,我都会回来看你。\"Hugo 安心地笑了。", "image_dataUrl": "../pages/page_11.png", "audio_dataUrl": "audio/page_11.mp3"}, {"page_number": 12, "story_text": "夜深了。Hugo 抱着一颗金色小星星,坐在温暖的圣诞树下,闭上眼睛,晚安。", "image_dataUrl": "../pages/page_12.png", "audio_dataUrl": "audio/page_12.mp3"}];
+const TITLE="Hugo的圣诞奇遇";
+let cur=-1,flipping=false,flipDir=1;
+function render(){const b=document.getElementById('book');const isCover=cur===-1;
+if(isCover){const bg=PAGES[0]&&PAGES[0].image_dataUrl||'';b.innerHTML=`<div class="cover">${bg?`<div class="cover-bg" style="background-image:url(${bg})"></div>`:''}<div class="cover-content"><h1>${TITLE}</h1><p>共 ${PAGES.length} 页</p><button onclick="if(!narrOn)toggleNarr();else to(0)">▶ 开始阅读（带朗读）</button></div></div>`}
+else{const p=PAGES[cur];const fc=flipping?(flipDir>0?'flip-next':'flip-prev'):'';b.innerHTML=`<div class="page ${fc}"><div class="illust" style="background-image:url(${p.image_dataUrl})"></div><div class="text-overlay"><p>${p.story_text}</p></div><div class="page-num">${cur+1}</div><div class="tap tap-l" onclick="go(-1)"><span class="tap-hint">&#8592;</span></div><div class="tap tap-r" onclick="go(1)"><span class="tap-hint">&#8594;</span></div></div>`}
+document.getElementById('prevBtn').disabled=cur<=-1;document.getElementById('nextBtn').disabled=cur>=PAGES.length-1;
+const d=document.getElementById('dots');d.innerHTML=`<div class="dot ${isCover?'active':''}" onclick="to(-1)"></div>`+PAGES.map((_,i)=>`<div class="dot ${cur===i?'active':''}" onclick="to(${i})"></div>`).join('')}
+function to(n){if(flipping||n<-1||n>=PAGES.length)return;flipDir=n>cur?1:-1;flipping=true;cur=n;render();setTimeout(()=>{flipping=false;render()},450);if(narrOn){if(n>=0)playAudio(PAGES[n].audio_dataUrl);else stopAudio()}}
+function go(d){to(cur+d)}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(1)}if(e.key==='ArrowLeft'){e.preventDefault();go(-1)}});
+let narrOn=false;
+const audioEl=document.getElementById('narrAudio');
+audioEl.addEventListener('ended', onNarrEnded);   // 朗读结束后自动翻页
+function playAudio(url){if(!url)return;try{audioEl.playbackRate=parseFloat(document.getElementById('rateSel').value)||1;audioEl.src=url;const p=audioEl.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function stopAudio(){try{audioEl.pause();audioEl.currentTime=0}catch(e){}}
+function applyRate(){if(narrOn&&cur>=0)playAudio(PAGES[cur].audio_dataUrl)}
+function toggleNarr(){const btn=document.getElementById('narrBtn');const hint=document.getElementById('hintEl');if(narrOn){narrOn=false;stopAudio();btn.classList.remove('on');btn.textContent='🔊 朗读';hint.innerHTML='&#8592; &#8594; 点左半页上一页 · 点右半页下一页';stopBgmIfNeeded()}else{narrOn=true;btn.classList.add('on');btn.textContent='⏸ 暂停';hint.innerHTML='朗读中 · 读毕自动翻页';startBgmIfNeeded(.2);if(cur>=0)playAudio(PAGES[cur].audio_dataUrl);else to(0)}}
+function onNarrEnded(){if(!narrOn||cur<0)return;if(cur>=PAGES.length-1){narrOn=false;stopAudio();const b=document.getElementById('narrBtn');b.classList.remove('on');b.textContent='🔊 朗读';document.getElementById('hintEl').innerHTML='&#8592; &#8594; 点左半页上一页 · 点右半页下一页';stopBgmIfNeeded();return}setTimeout(()=>{if(narrOn)go(1)},900)}
+
+let bgmOn=false;
+const bgmEl=document.getElementById('bgmAudio');bgmEl.src="../bgm/reading.mp3";
+function startBgmIfNeeded(vol){if(bgmOn||!bgmEl.src)return;try{bgmEl.volume=(vol||.2);bgmEl.currentTime=0;const p=bgmEl.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}bgmOn=true;document.querySelector('.bgm-btn').classList.add('on')}
+function stopBgmIfNeeded(){if(!bgmOn)return;try{bgmEl.pause()}catch(e){}bgmOn=false;document.querySelector('.bgm-btn').classList.remove('on')}
+function toggleBgm(){if(bgmOn)stopBgmIfNeeded();else startBgmIfNeeded(.3)}
+render();
+</script>
+</body>
+</html>

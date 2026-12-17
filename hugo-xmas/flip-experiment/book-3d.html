@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Hugo · 3D 翻页书</title>
+<style>
+  :root { --accent:#ffd166; --night1:#1b2447; --night2:#0e1330; }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; overflow:hidden; }
+  body {
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans Thai",system-ui,sans-serif;
+    background:radial-gradient(circle at 50% 35%, #2b2440, #100c1e 72%);
+    color:#f4f1ff; height:100vh; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; position:relative;
+  }
+
+  /* 雪 */
+  .snow { position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
+  .snow i { position:absolute; top:-10px; color:rgba(255,255,255,.75); animation:fall linear infinite; }
+  @keyframes fall { to { transform:translateY(105vh) rotate(360deg); opacity:.15; } }
+
+  .hint-top {
+    position:absolute; top:12px; left:50%; transform:translateX(-50%);
+    font-size:12px; color:rgba(255,255,255,.55); letter-spacing:2px; z-index:6; white-space:nowrap;
+  }
+
+  /* ===== 书 ===== */
+  #stage { position:relative; z-index:2; perspective:2200px; flex:1; display:flex; align-items:center; justify-content:center; width:100%; }
+  #book {
+    position:relative;
+    width:min(94vw, 760px);
+    aspect-ratio:3/2;
+    transform-style:preserve-3d;
+  }
+  /* 书的内衬（左、右两页底板） */
+  .board { position:absolute; top:0; height:100%; width:50%; background:linear-gradient(150deg,var(--night1),var(--night2)); }
+  .board.left  { left:0;  border-radius:8px 0 0 8px; box-shadow:inset 4px 0 10px rgba(0,0,0,.4); }
+  .board.right { left:50%;border-radius:0 8px 8px 0; box-shadow:inset -4px 0 10px rgba(0,0,0,.4); }
+  .book-spine { position:absolute; top:0; left:50%; width:6px; height:100%; transform:translateX(-50%);
+    background:linear-gradient(90deg,#0a0e22,#3a3358,#0a0e22); z-index:3; border-radius:3px; }
+
+  /* ===== 可翻动的一整叠卡片 ===== */
+  .page-card {
+    position:absolute; top:0; left:50%; width:50%; height:100%;
+    transform-origin:left center;
+    transform-style:preserve-3d;
+    transition:transform .65s cubic-bezier(.4,.2,.2,1), z-index 0s;
+  }
+  .page-card .face {
+    position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+    overflow:hidden; border-radius:0 8px 8px 0;
+  }
+  .page-card .front { background:#0e1330; }
+  .page-card .back  { background:linear-gradient(150deg,#141a36,#0b0f22); transform:rotateY(180deg); border-radius:8px 0 0 8px;
+    display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,.2); font-size:13px; letter-spacing:6px; }
+
+  .page-card .img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .page-card .pg  { position:absolute; top:10px; right:14px; font-size:13px; font-weight:700; color:var(--accent); background:rgba(8,10,26,.6); padding:2px 10px; border-radius:999px; }
+  .page-card .cap {
+    position:absolute; left:0; right:0; bottom:0; padding:12px 14px;
+    background:linear-gradient(0deg, rgba(8,10,26,.94), rgba(8,10,26,0));
+    font-size:14px; line-height:1.7; color:#fff; text-shadow:0 1px 4px rgba(0,0,0,.6);
+  }
+
+  /* 封面 / 封底 专用样式 */
+  .page-card.is-cover .front { background:linear-gradient(150deg,var(--night1),var(--night2)); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; text-align:center; padding:16px; }
+  .page-card.is-cover .kicker { font-size:13px; letter-spacing:5px; color:var(--accent); }
+  .page-card.is-cover h1 { font-size:24px; font-weight:800; line-height:1.4; color:#fff; text-shadow:0 4px 14px rgba(0,0,0,.5); }
+  .page-card.is-cover .hero { width:84px; height:84px; border-radius:50%; object-fit:cover; border:3px solid var(--accent); box-shadow:0 8px 20px rgba(0,0,0,.4); }
+  .page-card.is-cover .hint { font-size:12px; color:rgba(255,255,255,.7); }
+  .page-card.is-end .front { background:linear-gradient(150deg,var(--night1),var(--night2)); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; }
+  .page-card.is-end .big { font-size:40px; }
+  .page-card.is-end .end { font-size:20px; font-weight:800; color:var(--accent); letter-spacing:4px; }
+  .page-card.is-end .sub { font-size:12px; color:rgba(255,255,255,.6); }
+
+  /* ===== 控制条 ===== */
+  .bar { position:absolute; left:50%; bottom:16px; transform:translateX(-50%); display:flex; gap:10px; z-index:6; flex-wrap:wrap; justify-content:center; }
+  .bar button {
+    background:rgba(255,255,255,.1); border:1.5px solid rgba(255,255,255,.22); color:#fff;
+    font-size:14px; padding:9px 15px; border-radius:999px; cursor:pointer;
+    backdrop-filter:blur(6px); transition:background .15s; display:flex; align-items:center; gap:6px;
+  }
+  .bar button:hover { background:rgba(255,255,255,.22); }
+  .bar button.on { background:var(--accent); color:#1b2440; border-color:var(--accent); font-weight:700; }
+  .bar button:disabled { opacity:.35; cursor:not-allowed; }
+
+  .ready-flag { position:absolute; top:34px; left:50%; transform:translateX(-50%); font-size:11px; color:#7fd77f; z-index:6; opacity:0; }
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<div class="hint-top">点书页右侧 → 向前翻 · 左侧 → 回翻 · 键盘 ← →</div>
+<div class="ready-flag" id="ready">✔ 已就绪</div>
+
+<div id="stage">
+  <div id="book">
+    <div class="board left"></div>
+    <div class="board right"></div>
+  </div>
+</div>
+
+<div class="bar">
+  <button id="prev">‹ 回翻</button>
+  <button id="read">🔊 朗读本页</button>
+  <button id="bgm">🎵 音乐</button>
+  <button id="auto">⚡ 自动朗读</button>
+  <button id="next">翻页 ›</button>
+</div>
+
+<script>
+"use strict";
+/* ============ 泰语字幕（来自 story.json）============ */
+var CAP = {
+  1:"คืนก่อนวันคริสต์มาส ฮิวโก้ยืนอยู่หน้าต้นคริสต์มาสต้นใหญ่ อยู่ ๆ ดาวเล็ก ๆ สีทองก็ร่วงลงมา มันกระพริบตาแล้วยิ้มให้ฮิวโก้",
+  2:"ฮิวโก้ยื่นมือเล็ก ๆ ออกไปรับมันอย่างเบา ๆ แล้วตั้งชื่อให้มันว่า เหลียงเหลียง",
+  3:"เหลียงเหลียงพาฮิวโก้ลอยขึ้นเหนือต้นคริสต์มาส ต้นไม้ประดับด้วยลูกกลม ๆ สีแดงเต็มไปหมด",
+  4:"ฮิวโก้บินไปบนพื้นที่ปกคลุมด้วยหิมะ แล้วเห็นตุ๊กตาหิมะตัวอ้วน ๆ สองตัว สวมหมวกสีแดง กำลังยกมือทักทายเขา",
+  5:"ฮิวโก้หยิบขนมหวานออกจากกระเป๋า ให้ตุ๊กตาหิมะหนึ่งเม็ด ให้ตัวเองหนึ่งเม็ด แล้วพูดว่ายิ้ม ๆ ว่า เรากินด้วยกันนะ",
+  6:"ข้างกองหิมะมีกล่องของขวัญสามกล่อง ฮิวโก้ชี้แล้วนับทีละใบ หนึ่ง, สอง, สาม!",
+  7:"ฮิวโก้เอาของขวัญไปให้เพื่อนตุ๊กตาหิมะ พวกเขากอดกันแน่น เสียงหัวเราะลอยขึ้นไปบนฟ้า",
+  8:"พวกเขาช่วยกันแขวนลูกกลม ๆ บนต้นคริสต์มาสต้นเล็ก ๆ ทั้งสีแดง สีเขียว สีทอง และสีขาว",
+  9:"เล่นจนเหนื่อย ตุ๊กตาหิมะก็หาวแล้วนอนกลิ้งบนกองหิมะ หลับไป ฮิวโก้กอดมันอย่างแผ่วเบา",
+  10:"เหลียงเหลียงลอยขึ้นฟ้าแล้วบอกว่า ฉันต้องกลับขึ้นฟ้าไปส่องแสงแล้ว ฮิวโก้จับมือน้อย ๆ ของมัน ไม่อยากจาก",
+  11:"เหลียงเหลียงยิ้มแล้วบอกว่า ทุกปีในวันคริสต์มาส ฉันจะกลับมาทักทายคุณนะ ฮิวโก้ยิ้มอย่างอุ่นใจ",
+  12:"ฟ้าเริ่มมืดแล้ว ฮิวโก้กอดดาวเล็ก ๆ นั่งอยู่ใต้ต้นคริสต์มาสที่อบอุ่น หลับตาแล้วกล่าวว่า ราตรีสวัสดิ์"
+};
+
+/* content 数组：index 0=封面, 1..12=页, 13=封底 */
+var N = 14;
+var cur = 0;           // 当前停在的 content 索引（右页显示它）
+var busy = false;      // 翻页动画锁
+
+var bookEl = document.getElementById("book");
+var spine = document.createElement("div");
+spine.className = "book-spine";
+
+function pad(x){ return (x<10?"0":"")+x; }
+
+/* 构建 14 张卡片 */
+for (var i = 0; i < N; i++) {
+  var c = document.createElement("div");
+  c.className = "page-card";
+  c.dataset.i = i;
+
+  var front = document.createElement("div");
+  front.className = "face front";
+  var back = document.createElement("div");
+  back.className = "face back";
+  back.innerHTML = "<span>· Hugo ·</span>";
+
+  if (i === 0) {
+    c.classList.add("is-cover");
+    front.innerHTML =
+      '<div class="kicker">หนังสือภาพ · คริสต์มาส</div>' +
+      '<h1>การผจญภัยคริสต์มาส<br/>ของฮิวโก้</h1>' +
+      '<img class="hero" src="characters/Hugo_model.png" alt="Hugo" />' +
+      '<div class="hint">👉 点我翻开 · โต้หนังสือ</div>';
+  } else if (i === N - 1) {
+    c.classList.add("is-end");
+    front.innerHTML = '<div class="big">🎄</div><div class="end">THE END · จบ</div><div class="sub">ขอบคุณที่อ่าน · 谢谢阅读</div>';
+  } else {
+    front.innerHTML =
+      '<img class="img" src="pages/page_'+pad(i)+'.png" alt="p'+i+'" loading="lazy" />' +
+      '<span class="pg">'+i+'</span>' +
+      '<div class="cap">'+CAP[i]+'</div>';
+  }
+  c.appendChild(front);
+  c.appendChild(back);
+  bookEl.appendChild(c);
+}
+bookEl.appendChild(spine);
+
+var cards = Array.prototype.slice.call(bookEl.querySelectorAll(".page-card"));
+
+/* 依据当前 cur 重排 z-index 与朝向 */
+function relayout() {
+  for (var i = 0; i < N; i++) {
+    var z, rot;
+    if (i < cur) { z = i + 1; rot = "-180deg"; }        // 已翻过的：落在左侧
+    else          { z = N - i; rot = "0deg"; }            // 未翻的：叠在右侧
+    cards[i].style.zIndex = z;
+    cards[i].style.transform = "rotateY(" + rot + ")";
+  }
+}
+
+/* 翻到指定页 */
+function goTo(target) {
+  if (busy) return;
+  if (target < 0 || target > N - 1) return;
+  if (target === cur) return;
+  busy = true;
+  cur = target;
+  relayout();
+  setTimeout(function(){
+    busy = false;
+    updateUI();
+    if (autoOn) playPageVoice(cur);
+  }, 680);
+}
+function next(){ goTo(cur + 1); }
+function prev(){ goTo(cur - 1); }
+
+/* ============ 音频 ============ */
+var voice = new Audio();
+voice.volume = 0.95;
+var bgmAudio = new Audio("bgm/reading.mp3");
+bgmAudio.loop = true;
+bgmAudio.volume = 0.32;
+var audioUnlocked = false, autoOn = false;
+
+function playPageVoice(idx){
+  if (idx < 1 || idx > 12) return;      // 封面/封底无配音
+  voice.pause();
+  voice.src = "audio/page_" + pad(idx) + ".mp3";
+  voice.currentTime = 0;
+  voice.play().catch(function(){});
+}
+
+/* ============ 控件 ============ */
+var readBtn = document.getElementById("read");
+var bgmBtn  = document.getElementById("bgm");
+var autoBtn = document.getElementById("auto");
+
+function updateUI(){
+  var p = (cur >= 1 && cur <= 12) ? cur : 0;
+  readBtn.disabled = !p;
+  document.getElementById("prev").disabled = (cur === 0);
+  document.getElementById("next").disabled = (cur === N - 1);
+}
+document.getElementById("next").addEventListener("click", next);
+document.getElementById("prev").addEventListener("click", prev);
+
+readBtn.addEventListener("click", function(){
+  if (!audioUnlocked) audioUnlocked = true;
+  playPageVoice(cur);
+});
+bgmBtn.addEventListener("click", function(){
+  if (!audioUnlocked) audioUnlocked = true;
+  if (bgmAudio.paused){ bgmAudio.play().catch(function(){}); bgmBtn.classList.add("on"); bgmBtn.textContent="🎵 停"; }
+  else { bgmAudio.pause(); bgmBtn.classList.remove("on"); bgmBtn.textContent="🎵 音乐"; }
+});
+autoBtn.addEventListener("click", function(){
+  if (!audioUnlocked) audioUnlocked = true;
+  autoOn = !autoOn;
+  autoBtn.classList.toggle("on", autoOn);
+  if (autoOn) playPageVoice(cur);
+});
+
+/* 点书页右半 → 向前；左半 → 回翻 */
+document.getElementById("stage").addEventListener("click", function(e){
+  var r = bookEl.getBoundingClientRect();
+  var cx = r.left + r.width / 2;
+  if (e.clientX > cx) next(); else prev();
+});
+document.addEventListener("keydown", function(e){
+  if (e.key === "ArrowRight") next();
+  if (e.key === "ArrowLeft") prev();
+});
+
+/* ============ 雪花 ============ */
+(function(){
+  var s = document.getElementById("snow");
+  for (var i = 0; i < 40; i++){
+    var d = document.createElement("i");
+    d.textContent = "❄";
+    d.style.left = (Math.random()*100)+"vw";
+    d.style.fontSize = (8 + Math.random()*14) + "px";
+    d.style.animationDuration = (6 + Math.random()*9) + "s";
+    d.style.animationDelay = (-Math.random()*12) + "s";
+    d.style.opacity = (0.3 + Math.random()*0.5);
+    s.appendChild(d);
+  }
+})();
+
+/* 启动 */
+relayout();
+updateUI();
+document.getElementById("ready").style.opacity = "1";
+</script>
+</body>
+</html>

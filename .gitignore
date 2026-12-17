@@ -1,0 +1,24 @@
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# 敏感信息 — 绝不提交
+*.key
+*.pem
+*token*
+*secret*
+.env
+.env.*
+
+# 临时/备份
+*.bak
+*_old.*
+*.tmp
+__pycache__/
+*.pyc
+
+# 单文件离线大 Book（可选：取消注释以排除，仓库更小）
+# book.html

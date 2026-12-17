@@ -1,0 +1,118 @@
+{
+  "title": "Hugo的圣诞奇遇",
+  "characters": [
+    {
+      "name": "Hugo",
+      "description": "2-3岁小男孩,黑色短发,圆脸大眼,穿绿色圣诞精灵毛衣(胸前红色大星星、糖果手杖图案、棕色腰带),红白条纹长裤,浅紫色洞洞鞋",
+      "species": "human"
+    },
+    {
+      "name": "小星星亮亮",
+      "description": "金色五角小星星精灵,圆润发光,弯弯小眼睛,微笑,短小手臂,通体金黄暖光",
+      "species": "creature"
+    },
+    {
+      "name": "雪人波波",
+      "description": "白白胖胖雪人,戴红色圣诞帽(白色绒球),胡萝卜橙鼻子,黑色煤球纽扣,红色围巾,微笑",
+      "species": "creature"
+    }
+  ],
+  "pages": [
+    {
+      "page": 1,
+      "story_text": "平安夜,Hugo 站在一棵高大的圣诞树前。忽然,一颗金色的小星星落下来,眨着眼睛对他笑。",
+      "scene_description": "Hugo 站在一棵挂满彩球和暖灯的高大圣诞树前,仰头微笑看着身旁金色发光的小星星小星星亮亮,小星星亮亮有着弯弯小眼睛和微笑,纯色深蓝夜空渐变背景,画面下方预留文字区",
+      "characters": ["Hugo", "小星星亮亮"],
+      "emotion": "curious",
+      "layout_hints": "Hugo 居中偏左,小星星亮亮在 Hugo 头顶右上方发光"
+    },
+    {
+      "page": 2,
+      "story_text": "Hugo 伸出小手轻轻接住它,说:\"1 颗小星星。\"他给它起了个名字,叫亮亮。",
+      "scene_description": "Hugo 双手托着金色发光的小星星小星星亮亮捧在胸前,开心数数,圣诞树彩球在背景虚化,纯色暖黄渐变背景,画面下方预留文字区",
+      "characters": ["Hugo", "小星星亮亮"],
+      "emotion": "happy",
+      "layout_hints": "Hugo 居中,小星星亮亮被捧在 Hugo 胸前,上方留白"
+    },
+    {
+      "page": 3,
+      "story_text": "亮亮带着 Hugo 轻轻飞起来,越过圣诞树。树上挂满了圆圆的红色小球。",
+      "scene_description": "Hugo 被金色发光的小星星小星星亮亮带着悬空飞行,下方是一棵挂满红色圆彩球的高大圣诞树,暖黄灯光,夜空蓝渐变背景,画面下方预留文字区",
+      "characters": ["Hugo", "小星星亮亮"],
+      "emotion": "excited",
+      "layout_hints": "Hugo 与小星星亮亮居上方,圣诞树红球铺满画面下方"
+    },
+    {
+      "page": 4,
+      "story_text": "飞到雪地里,Hugo 看见 2 个白白胖胖的雪人,戴着红帽子,冲他挥小手。",
+      "scene_description": "白雪覆盖的雪地上站着 2 个白白胖胖的雪人雪人波波,戴红色圣诞帽、胡萝卜橙鼻子、红围巾,对 Hugo 挥手微笑,Hugo 站在雪地开心看着雪人波波,天空淡蓝渐变,画面下方预留文字区",
+      "characters": ["Hugo", "雪人波波"],
+      "emotion": "happy",
+      "layout_hints": "两个雪人波波并排在右,Hugo 居左,雪地留白"
+    },
+    {
+      "page": 5,
+      "story_text": "Hugo 从口袋里掏出糖果,一颗给雪人,一颗给自己,笑着说\"我们一起吃\"。",
+      "scene_description": "Hugo 把一颗糖果递向身边的雪人雪人波波,雪人波波用煤球小手接过糖果微笑,Hugo 自己也拿着一颗糖果,雪地红帽背景,画面下方预留文字区",
+      "characters": ["Hugo", "雪人波波"],
+      "emotion": "kind",
+      "layout_hints": "Hugo 居左递出糖果,雪人波波居右接糖果,中间糖果为焦点"
+    },
+    {
+      "page": 6,
+      "story_text": "雪堆旁藏着 3 个彩色礼物盒。Hugo 一个一个数:\"1、2、3!\"",
+      "scene_description": "雪堆旁并排放着 3 个不同颜色的礼物盒(红、绿、蓝,各系彩带蝴蝶结),Hugo 蹲在旁边伸手指着一个一个数,雪人波波在旁看着,雪地背景,画面下方预留文字区",
+      "characters": ["Hugo", "雪人波波"],
+      "emotion": "excited",
+      "layout_hints": "3 个礼物盒居画面下方一排,Hugo 蹲在盒子左前侧伸手指向盒子"
+    },
+    {
+      "page": 7,
+      "story_text": "Hugo 把礼物送给雪人朋友,他们抱在一起,笑声飞得好高。",
+      "scene_description": "Hugo 抱着一个彩色礼物盒递给雪人雪人波波,两人开心相拥,周围飘着小雪花,温暖橙黄灯光渐变背景,画面下方预留文字区",
+      "characters": ["Hugo", "雪人波波"],
+      "emotion": "joy",
+      "layout_hints": "Hugo 与雪人波波居中央相拥,礼物盒在两人之间"
+    },
+    {
+      "page": 8,
+      "story_text": "他们一起给小圣诞树挂彩球,红色、绿色、金色、白色,一颗接一颗。",
+      "scene_description": "Hugo 和雪人雪人波波、金色发光的小星星小星星亮亮一起给一棵小圣诞树挂彩球,树上挂着红、绿、金、白四色圆球,雪地背景,画面下方预留文字区",
+      "characters": ["Hugo", "雪人波波", "小星星亮亮"],
+      "emotion": "happy",
+      "layout_hints": "小圣诞树居中,Hugo 与雪人波波分列树下两侧,小星星亮亮在树上发光"
+    },
+    {
+      "page": 9,
+      "story_text": "玩累了,雪人波波打个大哈欠,趴在雪地上睡着了。Hugo 轻轻把它抱紧,盖好红围巾。",
+      "scene_description": "雪人雪人波波趴在白雪地上打哈欠睡着了,闭着眼微笑,Hugo 站在旁边小心翼翼把红围巾盖在雪人波波身上,夜色蓝渐变背景,画面下方预留文字区",
+      "characters": ["Hugo", "雪人波波"],
+      "emotion": "tender",
+      "layout_hints": "雪人波波居右下趴睡,Hugo 居左上轻盖围巾"
+    },
+    {
+      "page": 10,
+      "story_text": "金色的小星星亮亮开始飘向天空。\"我要回家发光了。\"Hugo 拉着它的小手,舍不得。",
+      "scene_description": "金色发光的小星星小星星亮亮正飘向深蓝夜空,Hugo 仰头伸出小手拉着小星星亮亮,表情不舍,周围雪花飘落,夜空蓝渐变背景,画面下方预留文字区",
+      "characters": ["Hugo", "小星星亮亮"],
+      "emotion": "sad",
+      "layout_hints": "Hugo 居左下伸手,小星星亮亮在右上方飘向夜空"
+    },
+    {
+      "page": 11,
+      "story_text": "亮亮笑着说:\"每年圣诞节,我都会回来看你。\"Hugo 安心地笑了。",
+      "scene_description": "金色发光的小星星小星星亮亮在 Hugo 面前发光微笑,Hugo 露出安心的笑容,雪地上有红绿金白彩球点缀,温暖光晕背景,画面下方预留文字区",
+      "characters": ["Hugo", "小星星亮亮"],
+      "emotion": "reassured",
+      "layout_hints": "Hugo 居中,小星星亮亮在 Hugo 头顶发光,暖光环绕"
+    },
+    {
+      "page": 12,
+      "story_text": "夜深了。Hugo 抱着一颗金色小星星,坐在温暖的圣诞树下,闭上眼睛,晚安。",
+      "scene_description": "Hugo 双手抱着一颗金色发光的小星星小星星亮亮,坐在一棵挂满彩球暖灯的大圣诞树下,闭眼微笑,暖黄灯光夜色渐变背景,画面下方预留文字区",
+      "characters": ["Hugo", "小星星亮亮"],
+      "emotion": "peaceful",
+      "layout_hints": "Hugo 居中央坐于圣诞树下,怀抱小星星亮亮,暖光氛围"
+    }
+  ]
+}

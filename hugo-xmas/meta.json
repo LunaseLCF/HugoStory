@@ -1,0 +1,18 @@
+{
+  "book_id": "hugo-xmas",
+  "hero": "Hugo",
+  "theme": "圣诞奇遇",
+  "title": {
+    "zh": "Hugo的圣诞奇遇",
+    "th": "การผจญภัยคริสต์มาสของฮิวโก้"
+  },
+  "created_at": "2026-12-14",
+  "page_count": 12,
+  "cover": "pages/page_01.png",
+  "languages": ["zh", "th"],
+  "reader": {
+    "zh": "zh/book_external.html",
+    "th": "th/book_external.html"
+  },
+  "tags": ["圣诞", "分享", "数数", "早教"]
+}
