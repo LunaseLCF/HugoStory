@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Hugo和工程车朋友们 · 3D</title>
+<style>
+  :root { --accent:#ffd166; --night1:#1b2447; --night2:#0e1330; }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; overflow:hidden; }
+  body {
+    font-family:"PingFang SC","Microsoft YaHei","Noto Sans Thai",system-ui,sans-serif;
+    background:radial-gradient(circle at 50% 35%, #2b2440, #100c1e 72%);
+    color:#f4f1ff; height:100vh; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; position:relative;
+  }
+  .snow { position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
+  .snow i { position:absolute; top:-10px; color:rgba(255,255,255,.75); animation:fall linear infinite; }
+  @keyframes fall { to { transform:translateY(105vh) rotate(360deg); opacity:.15; } }
+  .hint-top {
+    position:absolute; top:12px; left:50%; transform:translateX(-50%);
+    font-size:12px; color:rgba(255,255,255,.55); letter-spacing:1px; z-index:6; white-space:nowrap;
+    padding:0 12px; text-align:center;
+  }
+  .home-btn {
+    position:absolute; top:10px; left:12px; z-index:8;
+    background:rgba(255,255,255,.12); border:1.5px solid rgba(255,255,255,.3); color:#fff;
+    text-decoration:none; font-size:12px; padding:7px 12px; border-radius:999px;
+    backdrop-filter:blur(6px); transition:background .15s,border-color .15s;
+  }
+  .home-btn:hover { background:rgba(255,255,255,.25); border-color:var(--accent); }
+  #stage { position:relative; z-index:2; perspective:2200px; flex:1; min-height:0; display:flex; align-items:center; justify-content:center;
+    width:100%; padding:36px 8px 92px; }
+  #book { position:relative; width:min(94vw, 760px, calc((100vh - 150px) * 1.5)); aspect-ratio:3/2; transform-style:preserve-3d; }
+  .board { position:absolute; top:0; height:100%; width:50%; background:linear-gradient(150deg,var(--night1),var(--night2)); }
+  .board.left  { left:0;  border-radius:8px 0 0 8px; box-shadow:inset 4px 0 10px rgba(0,0,0,.4); }
+  .board.right { left:50%;border-radius:0 8px 8px 0; box-shadow:inset -4px 0 10px rgba(0,0,0,.4); }
+  .book-spine { position:absolute; top:0; left:50%; width:6px; height:100%; transform:translateX(-50%);
+    background:linear-gradient(90deg,#0a0e22,#3a3358,#0a0e22); z-index:3; border-radius:3px; }
+  .page-card {
+    position:absolute; top:0; left:50%; width:50%; height:100%;
+    transform-origin:left center; transform-style:preserve-3d;
+    transition:transform .65s cubic-bezier(.4,.2,.2,1), z-index 0s;
+  }
+  .page-card .face {
+    position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+    overflow:hidden; border-radius:0 8px 8px 0;
+  }
+  .page-card .front { background:#0e1330; }
+  .page-card .back  { background:linear-gradient(150deg,#141a36,#0b0f22); transform:rotateY(180deg);
+    border-radius:8px 0 0 8px; display:flex; align-items:center; justify-content:center;
+    color:rgba(255,255,255,.2); font-size:13px; letter-spacing:6px; }
+  .page-card .img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .page-card .pg  { position:absolute; top:10px; right:14px; font-size:13px; font-weight:700;
+    color:var(--accent); background:rgba(8,10,26,.6); padding:2px 10px; border-radius:999px; }
+  .page-card .cap {
+    position:absolute; left:0; right:0; bottom:0; padding:12px 14px;
+    max-height:42%; overflow:hidden;
+    background:linear-gradient(0deg, rgba(8,10,26,.94), rgba(8,10,26,0));
+    font-size:13px; line-height:1.5; color:#fff; text-shadow:0 1px 4px rgba(0,0,0,.6);
+    word-break:break-word;
+  }
+  .page-card.is-cover .front { background:linear-gradient(150deg,var(--night1),var(--night2));
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
+    text-align:center; padding:16px; }
+  .page-card.is-cover .kicker { font-size:13px; letter-spacing:5px; color:var(--accent); }
+  .page-card.is-cover h1 { font-size:24px; font-weight:800; line-height:1.4; color:#fff; text-shadow:0 4px 14px rgba(0,0,0,.5); }
+  .page-card.is-cover .hero { width:84px; height:84px; border-radius:50%; object-fit:cover;
+    border:3px solid var(--accent); box-shadow:0 8px 20px rgba(0,0,0,.4); }
+  .page-card.is-cover .hint { font-size:12px; color:rgba(255,255,255,.7); }
+  .page-card.is-end .front { background:linear-gradient(150deg,var(--night1),var(--night2));
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; text-align:center; }
+  .page-card.is-end .big { font-size:40px; }
+  .page-card.is-end .end { font-size:20px; font-weight:800; color:var(--accent); letter-spacing:4px; }
+  .page-card.is-end .sub { font-size:12px; color:rgba(255,255,255,.6); }
+  .bar { position:fixed; left:0; right:0; bottom:0; z-index:20; display:flex; gap:8px; flex-wrap:wrap;
+    justify-content:center; align-content:center; padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));
+    background:linear-gradient(0deg, rgba(8,10,26,.92), rgba(8,10,26,.72) 70%, rgba(8,10,26,0));
+    backdrop-filter:blur(4px); }
+  .bar button, .bar a {
+    background:rgba(255,255,255,.1); border:1.5px solid rgba(255,255,255,.22); color:#fff;
+    font-size:14px; padding:9px 15px; border-radius:999px; cursor:pointer; text-decoration:none;
+    backdrop-filter:blur(6px); transition:background .15s; display:flex; align-items:center; gap:6px;
+  }
+  .bar button:hover, .bar a:hover { background:rgba(255,255,255,.22); }
+  .bar button.on { background:var(--accent); color:#1b2440; border-color:var(--accent); font-weight:700; }
+  .bar button.playall { background:var(--accent); color:#1b2440; border-color:var(--accent); font-weight:700; }
+  .bar button.playall:hover { background:#ffe0a0; }
+  .bar button:disabled { opacity:.35; cursor:not-allowed; }
+  .hint-bottom { position:fixed; left:0; right:0; bottom:62px; z-index:19; font-size:11px; color:rgba(255,255,255,.45);
+    white-space:normal; max-width:94vw; margin:0 auto; padding:0 12px; text-align:center; line-height:1.4;
+    pointer-events:none; }
+  .ready-flag { position:absolute; top:34px; left:50%; transform:translateX(-50%);
+    font-size:11px; color:#7fd77f; z-index:6; opacity:0; }
+  /* 全屏模式：书铺满可用区域，控制条仍悬浮在最上层 */
+  body:fullscreen #stage, body:-webkit-full-screen #stage { padding:40px 8px 84px; }
+  body:fullscreen #book, body:-webkit-full-screen #book { width:min(96vw, calc((100vh - 140px) * 1.5)); }
+  .fs-btn { position:absolute; top:10px; right:12px; z-index:8;
+    background:rgba(255,255,255,.12); border:1.5px solid rgba(255,255,255,.3); color:#fff;
+    font-size:12px; padding:7px 12px; border-radius:999px; cursor:pointer;
+    backdrop-filter:blur(6px); transition:background .15s,border-color .15s; }
+  .fs-btn:hover { background:rgba(255,255,255,.25); border-color:var(--accent); }
+  @media (max-width:480px){
+    .page-card .cap{font-size:12px;padding:9px 10px;line-height:1.5}
+    .page-card.is-cover h1{font-size:19px}
+    .bar button,.bar a{font-size:12px;padding:8px 10px}
+    .hint-top,.hint-bottom{display:none}
+    .home-btn,.fs-btn{font-size:11px;padding:6px 10px}
+    #stage{padding:34px 4px 88px}
+  }
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<a class="home-btn" href="../index.html">← 回目录</a>
+<button class="fs-btn" id="fullscreen" title="⛶ 全屏">⛶ 全屏</button>
+<div class="hint-top">点书页右侧 → 向前翻 · 左侧 → 回翻 · 键盘 ← →</div>
+<div class="ready-flag" id="ready">✔</div>
+
+<div id="stage">
+  <div id="book">
+    <div class="board left"></div>
+    <div class="board right"></div>
+  </div>
+</div>
+
+<div class="bar">
+  <a href="../../index.html">← 书架</a>
+  <button id="prev">‹ 回翻</button>
+  <button id="read">🔊 朗读本页</button>
+  <button id="playall" class="playall">▶ 播放全书</button>
+  <button id="bgm">🎵 音乐</button>
+  <button id="auto">⚡ 自动朗读</button>
+  <button id="next">翻页 ›</button>
+</div>
+<div class="hint-bottom" id="hintEl">← → 点左半页上一页 · 点右半页下一页</div>
+
+<script>
+"use strict";
+var CAP = {"1": "早晨，Hugo戴上黄色安全帽，穿上橙色工程背心，来到热闹的建筑工地。今天要和机械朋友们一起盖房子！", "2": "黄色挖掘机挖挖挥动长长的手臂，挖了一个大坑。一铲、两铲、三铲！", "3": "橙色推土机推推用前面的大铲斗把土推平，哗啦——地面变得平又平。", "4": "红色压路机压压滚着大大的滚轮，来回滚呀滚，把地面压得又平又结实。", "5": "蓝色打桩机咚咚抬起大锤子，咚！咚！咚！把一根根柱子打进土里。", "6": "Hugo数机械朋友：挖掘机、推土机、压路机、打桩机——四台！还有谁开着大吊臂来啦？", "7": "绿色吊车高高伸长长长的吊臂，吊起一根大横梁，轻轻、轻轻放好。", "8": "大家一起盖房子。Hugo挥挥小手指挥：这边、那边，小心一点哦！", "9": "太阳好大，Hugo给机械朋友们送水喝。大家咕嘟咕嘟喝饱了，有力气啦！", "10": "房子盖好了！红红的屋顶，白白的墙，还有一扇小窗。真漂亮呀！", "11": "太阳下山，天边橘红色。机械朋友们排好队，跟Hugo挥手说再见。", "12": "回到家，Hugo抱着挖掘机玩具睡着了。梦里，他又开上大机械去盖房子啦。晚安！"};
+var TITLE = "Hugo和工程车朋友们";
+var KICKER = "绘本";
+var COVER_HINT = "点我翻开";
+var END_TXT = "完";
+var END_SUB = "谢谢阅读";
+var PAGES_LABEL = "共 12 页";
+var HINT_NORMAL = "← → 点左半页上一页 · 点右半页下一页";
+var HINT_READING = "朗读中 · 读毕自动翻页";
+var BGM_ON = "🎵 音乐", BGM_OFF = "🎵 停";
+var AUTO_ON = "⚡ 自动朗读", AUTO_OFF = "⚡ 停自动";
+var PLAYALL_ON = "▶ 播放全书", PLAYALL_OFF = "⏹ 停止播放";
+var HINT_PLAYING = "正在播放全书 · 点停止播放可中断";
+var FS_ON = "⛶ 全屏", FS_OFF = "⛶ 退出全屏";
+var IMG = "../pages/", HERO = "../characters/Hugo_model.png", BGM_SRC = "../bgm/reading.mp3", AUD = "audio/";
+
+var N = 14;
+var cur = 0, busy = false;
+var bookEl = document.getElementById("book");
+
+function pad(x){ return (x<10?"0":"")+x; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+for (var i = 0; i < N; i++) {
+  var c = document.createElement("div");
+  c.className = "page-card";
+  var front = document.createElement("div"); front.className = "face front";
+  var back = document.createElement("div"); back.className = "face back";
+  back.innerHTML = "<span>· " + esc(TITLE) + " ·</span>";
+  if (i === 0) {
+    c.classList.add("is-cover");
+    front.innerHTML =
+      '<div class="kicker">' + esc(KICKER) + '</div>' +
+      '<h1>' + esc(TITLE).replace(/\n/g,"<br/>") + '</h1>' +
+      '<img class="hero" src="' + HERO + '" alt="hero" />' +
+      '<div class="hint">👉 ' + esc(COVER_HINT) + '</div>';
+  } else if (i === N - 1) {
+    c.classList.add("is-end");
+    front.innerHTML = '<div class="big">🚜</div><div class="end">THE END · ' + esc(END_TXT) +
+      '</div><div class="sub">' + esc(END_SUB) + '</div>';
+  } else {
+    front.innerHTML =
+      '<img class="img" src="' + IMG + 'page_' + pad(i) + '.png" alt="p' + i + '" loading="lazy" />' +
+      '<span class="pg">' + i + '</span>' +
+      '<div class="cap">' + esc(CAP[i] || "") + '</div>';
+  }
+  c.appendChild(front); c.appendChild(back); bookEl.appendChild(c);
+}
+var spine = document.createElement("div"); spine.className = "book-spine"; bookEl.appendChild(spine);
+var cards = Array.prototype.slice.call(bookEl.querySelectorAll(".page-card"));
+
+function relayout(){
+  for (var i = 0; i < N; i++) {
+    var z, rot;
+    if (i < cur) { z = i + 1; rot = "-180deg"; }
+    else { z = N - i; rot = "0deg"; }
+    cards[i].style.zIndex = z;
+    cards[i].style.transform = "rotateY(" + rot + ")";
+  }
+}
+function goTo(target){
+  if (busy || target < 0 || target > N - 1 || target === cur) return;
+  busy = true; cur = target; relayout();
+  setTimeout(function(){ busy = false; updateUI(); if (autoOn) playPageVoice(cur); }, 680);
+}
+function next(){ goTo(cur + 1); }
+function prev(){ goTo(cur - 1); }
+
+var voice = new Audio(); voice.volume = 0.95;
+var bgmAudio = new Audio(BGM_SRC); bgmAudio.loop = true; bgmAudio.volume = 0.32;
+var audioUnlocked = false, autoOn = false, bgmOn = false;
+function playPageVoice(idx){
+  if (idx < 1 || idx > 12) return;
+  voice.pause(); voice.src = AUD + "page_" + pad(idx) + ".mp3"; voice.currentTime = 0;
+  voice.play().catch(function(){});
+}
+function stopAudio(){ try{ voice.pause(); voice.currentTime = 0; }catch(e){} }
+function playBgm(){ try{ bgmAudio.volume = .3; bgmAudio.currentTime = 0;
+  var p = bgmAudio.play(); if (p && p.catch) p.catch(function(){}); }catch(e){}
+  bgmOn = true; bgmBtn.classList.add("on"); bgmBtn.textContent = BGM_OFF; }
+function stopBgm(){ if (!bgmOn) return; try{ bgmAudio.pause(); }catch(e){}
+  bgmOn = false; bgmBtn.classList.remove("on"); bgmBtn.textContent = BGM_ON; }
+
+var readBtn = document.getElementById("read");
+var bgmBtn  = document.getElementById("bgm");
+var autoBtn = document.getElementById("auto");
+var playAllBtn = document.getElementById("playall");
+var playAllOn = false;
+function updateUI(){
+  var p = (cur >= 1 && cur <= 12) ? cur : 0;
+  readBtn.disabled = !p;
+  document.getElementById("prev").disabled = (cur === 0);
+  document.getElementById("next").disabled = (cur === N - 1);
+}
+document.getElementById("next").addEventListener("click", function(){ if(playAllOn) stopPlayAll(); next(); });
+document.getElementById("prev").addEventListener("click", function(){ if(playAllOn) stopPlayAll(); prev(); });
+readBtn.addEventListener("click", function(){ audioUnlocked = true; playPageVoice(cur); });
+bgmBtn.addEventListener("click", function(){ audioUnlocked = true; if(bgmAudio.paused) playBgm(); else stopBgm(); });
+autoBtn.addEventListener("click", function(){
+  audioUnlocked = true; autoOn = !autoOn;
+  autoBtn.classList.toggle("on", autoOn);
+  autoBtn.textContent = autoOn ? AUTO_OFF : AUTO_ON;
+  document.getElementById("hintEl").textContent = autoOn ? HINT_READING : HINT_NORMAL;
+  if (autoOn) playPageVoice(cur);
+});
+function stopPlayAll(){
+  playAllOn = false; autoOn = false; stopAudio(); stopBgm();
+  playAllBtn.classList.remove("on"); playAllBtn.textContent = PLAYALL_ON;
+  autoBtn.classList.remove("on"); autoBtn.textContent = AUTO_ON;
+  document.getElementById("hintEl").textContent = HINT_NORMAL;
+}
+function startPlayAll(){
+  audioUnlocked = true; playAllOn = true; autoOn = true;
+  playAllBtn.classList.add("on"); playAllBtn.textContent = PLAYALL_OFF;
+  autoBtn.classList.add("on"); autoBtn.textContent = AUTO_OFF;
+  document.getElementById("hintEl").textContent = HINT_PLAYING;
+  if (!bgmOn) playBgm();
+  // 从第1页开始；goTo 会因 autoOn 自动朗读
+  if (cur === 0) { goTo(1); }
+  else { cur = 0; relayout(); setTimeout(function(){ goTo(1); }, 120); }
+}
+playAllBtn.addEventListener("click", function(){
+  if (playAllOn){ stopPlayAll(); return; }
+  startPlayAll();
+});
+var hintEl = document.getElementById("hintEl");
+var fsBtn = document.getElementById("fullscreen");
+function isFull(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function syncFsBtn(){ fsBtn.textContent = isFull() ? FS_OFF : FS_ON; fsBtn.classList.toggle("on", isFull()); }
+fsBtn.addEventListener("click", function(){
+  try{
+    if (isFull()){
+      if (document.exitFullscreen) document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    } else {
+      var el = document.body;
+      if (el.requestFullscreen) el.requestFullscreen();
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    }
+  }catch(e){}
+});
+document.addEventListener("fullscreenchange", syncFsBtn);
+document.addEventListener("webkitfullscreenchange", syncFsBtn);
+syncFsBtn();
+function onNarrEnded(){
+  if (!autoOn || cur < 0) return;
+  if (cur >= N - 2){
+    autoOn = false;
+    if (playAllOn){ stopPlayAll(); }
+    else { stopAudio(); autoBtn.classList.remove("on"); autoBtn.textContent = AUTO_ON;
+      hintEl.textContent = HINT_NORMAL; }
+    stopBgm(); return;
+  }
+  setTimeout(function(){ if (autoOn) goTo(cur + 1); }, 900);
+}
+voice.addEventListener("ended", onNarrEnded);
+document.getElementById("stage").addEventListener("click", function(e){
+  if (playAllOn) stopPlayAll();
+  var r = bookEl.getBoundingClientRect();
+  if (e.clientX > r.left + r.width / 2) next(); else prev();
+});
+document.addEventListener("keydown", function(e){
+  if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); if(playAllOn) stopPlayAll(); next(); }
+  if (e.key === "ArrowLeft") { e.preventDefault(); if(playAllOn) stopPlayAll(); prev(); }
+});
+(function(){
+  var s = document.getElementById("snow");
+  for (var i = 0; i < 40; i++){
+    var d = document.createElement("i"); d.textContent = "❄";
+    d.style.left = (Math.random()*100)+"vw";
+    d.style.fontSize = (8 + Math.random()*14) + "px";
+    d.style.animationDuration = (6 + Math.random()*9) + "s";
+    d.style.animationDelay = (-Math.random()*12) + "s";
+    d.style.opacity = (0.3 + Math.random()*0.5);
+    s.appendChild(d);
+  }
+})();
+relayout(); updateUI(); document.getElementById("ready").style.opacity = "1";
+</script>
+</body>
+</html>
