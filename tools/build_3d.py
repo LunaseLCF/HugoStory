@@ -37,6 +37,7 @@ LANG_UI = {
         "prev": "‹ 回翻", "read": "🔊 朗读本页", "bgm": "🎵 音乐",
         "bgm_off": "🎵 停", "auto": "⚡ 自动朗读", "auto_off": "⚡ 停自动",
         "playall": "▶ 播放全书", "playall_off": "⏹ 停止播放",
+        "fullscreen": "⛶ 全屏", "fullscreen_off": "⛶ 退出全屏",
         "next": "翻页 ›", "back": "← 书架", "toc": "← 回目录",
         "hint_normal": "← → 点左半页上一页 · 点右半页下一页",
         "hint_reading": "朗读中 · 读毕自动翻页",
@@ -54,6 +55,7 @@ LANG_UI = {
         "prev": "‹ ย้อน", "read": "🔊 อ่านหน้านี้", "bgm": "🎵 เพลง",
         "bgm_off": "🎵 หยุด", "auto": "⚡ อ่านอัตโนมัติ", "auto_off": "⚡ หยุดอัตโนมัติ",
         "playall": "▶ เล่นทั้งเล่ม", "playall_off": "⏹ หยุดเล่น",
+        "fullscreen": "⛛ เต็มจอ", "fullscreen_off": "⛛ ออกจากเต็มจอ",
         "next": "หน้าถัดไป ›", "back": "← ชั้นหนังสือ", "toc": "← กลับสารบัญ",
         "hint_normal": "← → แตะซ้ายคือหน้าก่อน · ขวาคือหน้าถัดไป",
         "hint_reading": "กำลังอ่าน · เปลี่ยนหน้าอัตโนมัติ",
@@ -92,8 +94,9 @@ TPL = r'''<!DOCTYPE html>
     backdrop-filter:blur(6px); transition:background .15s,border-color .15s;
   }
   .home-btn:hover { background:rgba(255,255,255,.25); border-color:var(--accent); }
-  #stage { position:relative; z-index:2; perspective:2200px; flex:1; display:flex; align-items:center; justify-content:center; width:100%; }
-  #book { position:relative; width:min(94vw, 760px); aspect-ratio:3/2; transform-style:preserve-3d; }
+  #stage { position:relative; z-index:2; perspective:2200px; flex:1; min-height:0; display:flex; align-items:center; justify-content:center;
+    width:100%; padding:36px 8px 92px; }
+  #book { position:relative; width:min(94vw, 760px, calc((100vh - 150px) * 1.5)); aspect-ratio:3/2; transform-style:preserve-3d; }
   .board { position:absolute; top:0; height:100%; width:50%; background:linear-gradient(150deg,var(--night1),var(--night2)); }
   .board.left  { left:0;  border-radius:8px 0 0 8px; box-shadow:inset 4px 0 10px rgba(0,0,0,.4); }
   .board.right { left:50%;border-radius:0 8px 8px 0; box-shadow:inset -4px 0 10px rgba(0,0,0,.4); }
@@ -135,8 +138,10 @@ TPL = r'''<!DOCTYPE html>
   .page-card.is-end .big { font-size:40px; }
   .page-card.is-end .end { font-size:20px; font-weight:800; color:var(--accent); letter-spacing:4px; }
   .page-card.is-end .sub { font-size:12px; color:rgba(255,255,255,.6); }
-  .bar { position:relative; z-index:6; display:flex; gap:8px; flex-wrap:wrap; justify-content:center;
-    margin:2px 0 0; padding:0 10px; }
+  .bar { position:fixed; left:0; right:0; bottom:0; z-index:20; display:flex; gap:8px; flex-wrap:wrap;
+    justify-content:center; align-content:center; padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));
+    background:linear-gradient(0deg, rgba(8,10,26,.92), rgba(8,10,26,.72) 70%, rgba(8,10,26,0));
+    backdrop-filter:blur(4px); }
   .bar button, .bar a {
     background:rgba(255,255,255,.1); border:1.5px solid rgba(255,255,255,.22); color:#fff;
     font-size:14px; padding:9px 15px; border-radius:999px; cursor:pointer; text-decoration:none;
@@ -147,22 +152,33 @@ TPL = r'''<!DOCTYPE html>
   .bar button.playall { background:var(--accent); color:#1b2440; border-color:var(--accent); font-weight:700; }
   .bar button.playall:hover { background:#ffe0a0; }
   .bar button:disabled { opacity:.35; cursor:not-allowed; }
-  .hint-bottom { position:relative; z-index:6; font-size:11px; color:rgba(255,255,255,.35);
-    white-space:normal; max-width:94vw; margin:7px auto 8px; padding:0 12px; text-align:center; line-height:1.4; }
+  .hint-bottom { position:fixed; left:0; right:0; bottom:62px; z-index:19; font-size:11px; color:rgba(255,255,255,.45);
+    white-space:normal; max-width:94vw; margin:0 auto; padding:0 12px; text-align:center; line-height:1.4;
+    pointer-events:none; }
   .ready-flag { position:absolute; top:34px; left:50%; transform:translateX(-50%);
     font-size:11px; color:#7fd77f; z-index:6; opacity:0; }
+  /* 全屏模式：书铺满可用区域，控制条仍悬浮在最上层 */
+  body:fullscreen #stage, body:-webkit-full-screen #stage { padding:40px 8px 84px; }
+  body:fullscreen #book, body:-webkit-full-screen #book { width:min(96vw, calc((100vh - 140px) * 1.5)); }
+  .fs-btn { position:absolute; top:10px; right:12px; z-index:8;
+    background:rgba(255,255,255,.12); border:1.5px solid rgba(255,255,255,.3); color:#fff;
+    font-size:12px; padding:7px 12px; border-radius:999px; cursor:pointer;
+    backdrop-filter:blur(6px); transition:background .15s,border-color .15s; }
+  .fs-btn:hover { background:rgba(255,255,255,.25); border-color:var(--accent); }
   @media (max-width:480px){
     .page-card .cap{font-size:12px;padding:9px 10px;line-height:1.5}
     .page-card.is-cover h1{font-size:19px}
-    .bar button,.bar a{font-size:12px;padding:8px 11px}
-    .hint-top{display:none}
-    .home-btn{font-size:11px;padding:6px 10px}
+    .bar button,.bar a{font-size:12px;padding:8px 10px}
+    .hint-top,.hint-bottom{display:none}
+    .home-btn,.fs-btn{font-size:11px;padding:6px 10px}
+    #stage{padding:34px 4px 88px}
   }
 </style>
 </head>
 <body>
 <div class="snow" id="snow"></div>
 <a class="home-btn" href="../index.html">@@TOC@@</a>
+<button class="fs-btn" id="fullscreen" title="@@FS_TITLE@@">@@FS@@</button>
 <div class="hint-top">@@TOP_HINT@@</div>
 <div class="ready-flag" id="ready">✔</div>
 
@@ -199,6 +215,7 @@ var BGM_ON = "@@BGM@@", BGM_OFF = "@@BGM_OFF@@";
 var AUTO_ON = "@@AUTO@@", AUTO_OFF = "@@AUTO_OFF@@";
 var PLAYALL_ON = "@@PLAYALL@@", PLAYALL_OFF = "@@PLAYALL_OFF@@";
 var HINT_PLAYING = "@@HINT_PLAYING@@";
+var FS_ON = "@@FS_ON@@", FS_OFF = "@@FS_OFF@@";
 var IMG = "@@IMG_PREFIX@@", HERO = "@@HERO@@", BGM_SRC = "@@BGM_SRC@@", AUD = "@@AUD_PREFIX@@";
 
 var N = 14;
@@ -311,6 +328,24 @@ playAllBtn.addEventListener("click", function(){
   startPlayAll();
 });
 var hintEl = document.getElementById("hintEl");
+var fsBtn = document.getElementById("fullscreen");
+function isFull(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function syncFsBtn(){ fsBtn.textContent = isFull() ? FS_OFF : FS_ON; fsBtn.classList.toggle("on", isFull()); }
+fsBtn.addEventListener("click", function(){
+  try{
+    if (isFull()){
+      if (document.exitFullscreen) document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    } else {
+      var el = document.body;
+      if (el.requestFullscreen) el.requestFullscreen();
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    }
+  }catch(e){}
+});
+document.addEventListener("fullscreenchange", syncFsBtn);
+document.addEventListener("webkitfullscreenchange", syncFsBtn);
+syncFsBtn();
 function onNarrEnded(){
   if (!autoOn || cur < 0) return;
   if (cur >= N - 2){
@@ -400,6 +435,8 @@ def build(book):
             "TOC": ui["toc"], "END_ICON": meta.get("end_icon", "⭐"),
             "PLAYALL": ui["playall"], "PLAYALL_OFF": ui["playall_off"],
             "HINT_PLAYING": ui["hint_playing"],
+            "FS": ui["fullscreen"], "FS_OFF": ui["fullscreen_off"],
+            "FS_TITLE": ui["fullscreen"], "FS_ON": ui["fullscreen"],
             "CAP": json.dumps(caps, ensure_ascii=False),
             "IMG_PREFIX": "../pages/", "HERO": hero,
             "BGM_SRC": "../bgm/reading.mp3", "AUD_PREFIX": "audio/",
