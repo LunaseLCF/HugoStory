@@ -214,7 +214,7 @@ for (var i = 0; i < N; i++) {
       '<div class="hint">👉 ' + esc(COVER_HINT) + '</div>';
   } else if (i === N - 1) {
     c.classList.add("is-end");
-    front.innerHTML = '<div class="big">🎄</div><div class="end">THE END · ' + esc(END_TXT) +
+    front.innerHTML = '<div class="big">@@END_ICON@@</div><div class="end">THE END · ' + esc(END_TXT) +
       '</div><div class="sub">' + esc(END_SUB) + '</div>';
   } else {
     front.innerHTML =
@@ -360,7 +360,7 @@ def build(book):
             "PREV": ui["prev"], "READ": ui["read"], "BGM": ui["bgm"], "BGM_OFF": ui["bgm_off"],
             "AUTO": ui["auto"], "AUTO_OFF": ui["auto_off"], "NEXT": ui["next"], "BACK": ui["back"],
             "HINT_NORMAL": ui["hint_normal"], "HINT_READING": ui["hint_reading"],
-            "TOC": ui["toc"],
+            "TOC": ui["toc"], "END_ICON": meta.get("end_icon", "⭐"),
             "CAP": json.dumps(caps, ensure_ascii=False),
             "IMG_PREFIX": "../pages/", "HERO": hero,
             "BGM_SRC": "../bgm/reading.mp3", "AUD_PREFIX": "audio/",

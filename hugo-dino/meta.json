@@ -1,0 +1,19 @@
+{
+  "book_id": "hugo-dino",
+  "hero": "Hugo",
+  "theme": "恐龙世界探险",
+  "title": {
+    "zh": "Hugo的恐龙世界探险记",
+    "th": "การผจญภัยของฮิวโก้ในโลกไดโนเสาร์"
+  },
+  "created_at": "2026-12-18",
+  "end_icon": "🦕",
+  "page_count": 12,
+  "cover": "pages/page_01.png",
+  "languages": ["zh", "th"],
+  "reader": {
+    "zh": "zh/book-3d.html",
+    "th": "th/book-3d.html"
+  },
+  "tags": ["恐龙", "探险", "颜色", "数数", "分享", "早教"]
+}

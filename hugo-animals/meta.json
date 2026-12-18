@@ -7,6 +7,7 @@
     "th": "ฮิวโก้กับเพื่อนสัตว์"
   },
   "created_at": "2026-12-17",
+  "end_icon": "🐾",
   "languages": ["zh", "th"],
   "reader": {
     "zh": "zh/book-3d.html",
