@@ -36,9 +36,11 @@ LANG_UI = {
         "pages_label": "共 %d 页",
         "prev": "‹ 回翻", "read": "🔊 朗读本页", "bgm": "🎵 音乐",
         "bgm_off": "🎵 停", "auto": "⚡ 自动朗读", "auto_off": "⚡ 停自动",
+        "playall": "▶ 播放全书", "playall_off": "⏹ 停止播放",
         "next": "翻页 ›", "back": "← 书架", "toc": "← 回目录",
         "hint_normal": "← → 点左半页上一页 · 点右半页下一页",
         "hint_reading": "朗读中 · 读毕自动翻页",
+        "hint_playing": "正在播放全书 · 点停止播放可中断",
     },
     "th": {
         "source": "story_th_source.json",
@@ -51,9 +53,11 @@ LANG_UI = {
         "pages_label": "ทั้งหมด %d หน้า",
         "prev": "‹ ย้อน", "read": "🔊 อ่านหน้านี้", "bgm": "🎵 เพลง",
         "bgm_off": "🎵 หยุด", "auto": "⚡ อ่านอัตโนมัติ", "auto_off": "⚡ หยุดอัตโนมัติ",
+        "playall": "▶ เล่นทั้งเล่ม", "playall_off": "⏹ หยุดเล่น",
         "next": "หน้าถัดไป ›", "back": "← ชั้นหนังสือ", "toc": "← กลับสารบัญ",
         "hint_normal": "← → แตะซ้ายคือหน้าก่อน · ขวาคือหน้าถัดไป",
         "hint_reading": "กำลังอ่าน · เปลี่ยนหน้าอัตโนมัติ",
+        "hint_playing": "กำลังเล่นทั้งเล่ม · แตะหยุดเล่นเพื่อหยุด",
     },
 }
 
@@ -140,6 +144,8 @@ TPL = r'''<!DOCTYPE html>
   }
   .bar button:hover, .bar a:hover { background:rgba(255,255,255,.22); }
   .bar button.on { background:var(--accent); color:#1b2440; border-color:var(--accent); font-weight:700; }
+  .bar button.playall { background:var(--accent); color:#1b2440; border-color:var(--accent); font-weight:700; }
+  .bar button.playall:hover { background:#ffe0a0; }
   .bar button:disabled { opacity:.35; cursor:not-allowed; }
   .hint-bottom { position:relative; z-index:6; font-size:11px; color:rgba(255,255,255,.35);
     white-space:normal; max-width:94vw; margin:7px auto 8px; padding:0 12px; text-align:center; line-height:1.4; }
@@ -171,6 +177,7 @@ TPL = r'''<!DOCTYPE html>
   <a href="../../index.html">@@BACK@@</a>
   <button id="prev">@@PREV@@</button>
   <button id="read">@@READ@@</button>
+  <button id="playall" class="playall">@@PLAYALL@@</button>
   <button id="bgm">@@BGM@@</button>
   <button id="auto">@@AUTO@@</button>
   <button id="next">@@NEXT@@</button>
@@ -190,6 +197,8 @@ var HINT_NORMAL = "@@HINT_NORMAL@@";
 var HINT_READING = "@@HINT_READING@@";
 var BGM_ON = "@@BGM@@", BGM_OFF = "@@BGM_OFF@@";
 var AUTO_ON = "@@AUTO@@", AUTO_OFF = "@@AUTO_OFF@@";
+var PLAYALL_ON = "@@PLAYALL@@", PLAYALL_OFF = "@@PLAYALL_OFF@@";
+var HINT_PLAYING = "@@HINT_PLAYING@@";
 var IMG = "@@IMG_PREFIX@@", HERO = "@@HERO@@", BGM_SRC = "@@BGM_SRC@@", AUD = "@@AUD_PREFIX@@";
 
 var N = 14;
@@ -246,7 +255,7 @@ function prev(){ goTo(cur - 1); }
 
 var voice = new Audio(); voice.volume = 0.95;
 var bgmAudio = new Audio(BGM_SRC); bgmAudio.loop = true; bgmAudio.volume = 0.32;
-var audioUnlocked = false, autoOn = false;
+var audioUnlocked = false, autoOn = false, bgmOn = false;
 function playPageVoice(idx){
   if (idx < 1 || idx > 12) return;
   voice.pause(); voice.src = AUD + "page_" + pad(idx) + ".mp3"; voice.currentTime = 0;
@@ -262,14 +271,16 @@ function stopBgm(){ if (!bgmOn) return; try{ bgmAudio.pause(); }catch(e){}
 var readBtn = document.getElementById("read");
 var bgmBtn  = document.getElementById("bgm");
 var autoBtn = document.getElementById("auto");
+var playAllBtn = document.getElementById("playall");
+var playAllOn = false;
 function updateUI(){
   var p = (cur >= 1 && cur <= 12) ? cur : 0;
   readBtn.disabled = !p;
   document.getElementById("prev").disabled = (cur === 0);
   document.getElementById("next").disabled = (cur === N - 1);
 }
-document.getElementById("next").addEventListener("click", next);
-document.getElementById("prev").addEventListener("click", prev);
+document.getElementById("next").addEventListener("click", function(){ if(playAllOn) stopPlayAll(); next(); });
+document.getElementById("prev").addEventListener("click", function(){ if(playAllOn) stopPlayAll(); prev(); });
 readBtn.addEventListener("click", function(){ audioUnlocked = true; playPageVoice(cur); });
 bgmBtn.addEventListener("click", function(){ audioUnlocked = true; if(bgmAudio.paused) playBgm(); else stopBgm(); });
 autoBtn.addEventListener("click", function(){
@@ -279,21 +290,47 @@ autoBtn.addEventListener("click", function(){
   document.getElementById("hintEl").textContent = autoOn ? HINT_READING : HINT_NORMAL;
   if (autoOn) playPageVoice(cur);
 });
+function stopPlayAll(){
+  playAllOn = false; autoOn = false; stopAudio(); stopBgm();
+  playAllBtn.classList.remove("on"); playAllBtn.textContent = PLAYALL_ON;
+  autoBtn.classList.remove("on"); autoBtn.textContent = AUTO_ON;
+  document.getElementById("hintEl").textContent = HINT_NORMAL;
+}
+function startPlayAll(){
+  audioUnlocked = true; playAllOn = true; autoOn = true;
+  playAllBtn.classList.add("on"); playAllBtn.textContent = PLAYALL_OFF;
+  autoBtn.classList.add("on"); autoBtn.textContent = AUTO_OFF;
+  document.getElementById("hintEl").textContent = HINT_PLAYING;
+  if (!bgmOn) playBgm();
+  // 从第1页开始；goTo 会因 autoOn 自动朗读
+  if (cur === 0) { goTo(1); }
+  else { cur = 0; relayout(); setTimeout(function(){ goTo(1); }, 120); }
+}
+playAllBtn.addEventListener("click", function(){
+  if (playAllOn){ stopPlayAll(); return; }
+  startPlayAll();
+});
 var hintEl = document.getElementById("hintEl");
 function onNarrEnded(){
   if (!autoOn || cur < 0) return;
-  if (cur >= N - 2){ autoOn = false; stopAudio(); autoBtn.classList.remove("on");
-    autoBtn.textContent = AUTO_ON; hintEl.textContent = HINT_NORMAL; stopBgm(); return; }
+  if (cur >= N - 2){
+    autoOn = false;
+    if (playAllOn){ stopPlayAll(); }
+    else { stopAudio(); autoBtn.classList.remove("on"); autoBtn.textContent = AUTO_ON;
+      hintEl.textContent = HINT_NORMAL; }
+    stopBgm(); return;
+  }
   setTimeout(function(){ if (autoOn) goTo(cur + 1); }, 900);
 }
 voice.addEventListener("ended", onNarrEnded);
 document.getElementById("stage").addEventListener("click", function(e){
+  if (playAllOn) stopPlayAll();
   var r = bookEl.getBoundingClientRect();
   if (e.clientX > r.left + r.width / 2) next(); else prev();
 });
 document.addEventListener("keydown", function(e){
-  if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); next(); }
-  if (e.key === "ArrowLeft") { e.preventDefault(); prev(); }
+  if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); if(playAllOn) stopPlayAll(); next(); }
+  if (e.key === "ArrowLeft") { e.preventDefault(); if(playAllOn) stopPlayAll(); prev(); }
 });
 (function(){
   var s = document.getElementById("snow");
@@ -361,6 +398,8 @@ def build(book):
             "AUTO": ui["auto"], "AUTO_OFF": ui["auto_off"], "NEXT": ui["next"], "BACK": ui["back"],
             "HINT_NORMAL": ui["hint_normal"], "HINT_READING": ui["hint_reading"],
             "TOC": ui["toc"], "END_ICON": meta.get("end_icon", "⭐"),
+            "PLAYALL": ui["playall"], "PLAYALL_OFF": ui["playall_off"],
+            "HINT_PLAYING": ui["hint_playing"],
             "CAP": json.dumps(caps, ensure_ascii=False),
             "IMG_PREFIX": "../pages/", "HERO": hero,
             "BGM_SRC": "../bgm/reading.mp3", "AUD_PREFIX": "audio/",
