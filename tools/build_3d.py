@@ -112,19 +112,17 @@ TPL = r'''<!DOCTYPE html>
     overflow:hidden; border-radius:0 8px 8px 0;
   }
   .page-card .front { background:#0e1330; }
-  .page-card .back  { background:linear-gradient(150deg,#141a36,#0b0f22); transform:rotateY(180deg);
-    border-radius:8px 0 0 8px; display:flex; align-items:center; justify-content:center;
-    color:rgba(255,255,255,.2); font-size:13px; letter-spacing:6px; }
+  /* 左页：米白纸张文字页，与右页插画组成跨页（左文右图） */
+  .page-card .back  { background:linear-gradient(155deg,#fffaf0,#f0e5cf); transform:rotateY(180deg);
+    border-radius:8px 0 0 8px; box-shadow:inset 5px 0 14px rgba(90,60,20,.16);
+    display:flex; align-items:center; justify-content:center; padding:12% 12%; }
+  .page-card .back .txt { color:#3b2f24; font-size:15px; line-height:1.95; text-align:center;
+    word-break:break-word; max-height:100%; overflow:auto; font-weight:500; letter-spacing:.3px; }
+  .page-card .back .pn { position:absolute; bottom:13px; left:0; right:0; text-align:center;
+    font-size:12px; color:#a78e6b; letter-spacing:2px; }
   .page-card .img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
   .page-card .pg  { position:absolute; top:10px; right:14px; font-size:13px; font-weight:700;
     color:var(--accent); background:rgba(8,10,26,.6); padding:2px 10px; border-radius:999px; }
-  .page-card .cap {
-    position:absolute; left:0; right:0; bottom:0; padding:12px 14px;
-    max-height:42%; overflow:hidden;
-    background:linear-gradient(0deg, rgba(8,10,26,.94), rgba(8,10,26,0));
-    font-size:13px; line-height:1.5; color:#fff; text-shadow:0 1px 4px rgba(0,0,0,.6);
-    word-break:break-word;
-  }
   .page-card.is-cover .front { background:linear-gradient(150deg,var(--night1),var(--night2));
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
     text-align:center; padding:16px; }
@@ -166,7 +164,8 @@ TPL = r'''<!DOCTYPE html>
     backdrop-filter:blur(6px); transition:background .15s,border-color .15s; }
   .fs-btn:hover { background:rgba(255,255,255,.25); border-color:var(--accent); }
   @media (max-width:480px){
-    .page-card .cap{font-size:12px;padding:9px 10px;line-height:1.5}
+    .page-card .back .txt{font-size:12px;line-height:1.8;padding:0}
+    .page-card .back{padding:10% 9%}
     .page-card.is-cover h1{font-size:19px}
     .bar button,.bar a{font-size:12px;padding:8px 10px}
     .hint-top,.hint-bottom{display:none}
@@ -230,7 +229,13 @@ for (var i = 0; i < N; i++) {
   c.className = "page-card";
   var front = document.createElement("div"); front.className = "face front";
   var back = document.createElement("div"); back.className = "face back";
-  back.innerHTML = "<span>· " + esc(TITLE) + " ·</span>";
+  // 左页文字：翻到第 N 页时，左边露出的是第 N-1 张纸的背面，
+  // 所以每张纸的背面放「下一页」的字幕，使左文右图永远配对。
+  var textPage = i + 1;
+  var capText = CAP[textPage] || "";
+  back.innerHTML = capText
+    ? '<div class="txt">' + esc(capText) + '</div><div class="pn">' + textPage + '</div>'
+    : '<span>· ' + esc(TITLE) + ' ·</span>';
   if (i === 0) {
     c.classList.add("is-cover");
     front.innerHTML =
@@ -245,8 +250,7 @@ for (var i = 0; i < N; i++) {
   } else {
     front.innerHTML =
       '<img class="img" src="' + IMG + 'page_' + pad(i) + '.png" alt="p' + i + '" loading="lazy" />' +
-      '<span class="pg">' + i + '</span>' +
-      '<div class="cap">' + esc(CAP[i] || "") + '</div>';
+      '<span class="pg">' + i + '</span>';
   }
   c.appendChild(front); c.appendChild(back); bookEl.appendChild(c);
 }
