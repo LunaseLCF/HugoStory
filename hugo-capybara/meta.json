@@ -1,0 +1,19 @@
+{
+  "book_id": "hugo-capybara",
+  "hero": "Hugo",
+  "theme": "和卡皮巴拉交朋友",
+  "title": {
+    "zh": "Hugo和卡皮巴拉交朋友",
+    "th": "ฮิวโก้กับคาปิบาร่าเพื่อนใหม่"
+  },
+  "created_at": "2026-12-19",
+  "end_icon": "🦫",
+  "page_count": 12,
+  "cover": "pages/page_01.png",
+  "languages": ["zh", "th"],
+  "reader": {
+    "zh": "zh/book-3d.html",
+    "th": "th/book-3d.html"
+  },
+  "tags": ["卡皮巴拉", "水豚", "交朋友", "数数", "分享", "早教"]
+}
